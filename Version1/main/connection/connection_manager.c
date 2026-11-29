@@ -1,3 +1,4 @@
+/* Gestionnaire centralisé de l'état des connexions Wi-Fi et Bluetooth. */
 #include "connection_manager.h"
 
 #include <stdio.h>
@@ -22,6 +23,7 @@ static ble_disconnect_callback_t ble_disconnect_callback = NULL;
    INITIALISATION
    ===================================================== */
 
+/* Initialise les états internes et prépare le gestionnaire de connexions. */
 void connection_manager_init(void)
 {
     wifi_connected = false;
@@ -39,6 +41,7 @@ void connection_manager_init(void)
    MISE À JOUR DE L'ÉTAT WI-FI
    ===================================================== */
 
+/* Enregistre qu'une connexion Wi-Fi est active. */
 void connection_manager_wifi_connected(void)
 {
     wifi_connected = true;
@@ -47,6 +50,7 @@ void connection_manager_wifi_connected(void)
 }
 
 
+/* Enregistre que la connexion Wi-Fi a été interrompue. */
 void connection_manager_wifi_disconnected(void)
 {
     wifi_connected = false;
@@ -59,6 +63,7 @@ void connection_manager_wifi_disconnected(void)
    MISE À JOUR DE L'ÉTAT BLUETOOTH
    ===================================================== */
 
+/* Enregistre qu'une connexion Bluetooth LE est active. */
 void connection_manager_ble_connected(void)
 {
     ble_connected = true;
@@ -67,6 +72,7 @@ void connection_manager_ble_connected(void)
 }
 
 
+/* Enregistre que la connexion Bluetooth LE a été interrompue. */
 void connection_manager_ble_disconnected(void)
 {
     ble_connected = false;
@@ -79,6 +85,7 @@ void connection_manager_ble_disconnected(void)
    ENREGISTREMENT DU CALLBACK BLUETOOTH
    ===================================================== */
 
+/* Mémorise la fonction utilisée par le module Bluetooth pour déconnecter un appareil. */
 void connection_manager_set_ble_disconnect_callback(
     ble_disconnect_callback_t callback)
 {
@@ -92,6 +99,7 @@ void connection_manager_set_ble_disconnect_callback(
    DÉCONNEXION WI-FI
    ===================================================== */
 
+/* Déconnecte l'ESP32 du point d'accès Wi-Fi courant. */
 esp_err_t connection_manager_disconnect_wifi(void)
 {
     /*
@@ -135,6 +143,7 @@ esp_err_t connection_manager_disconnect_wifi(void)
    DÉCONNEXION BLUETOOTH
    ===================================================== */
 
+/* Demande la déconnexion du périphérique Bluetooth LE actif. */
 esp_err_t connection_manager_disconnect_ble(void)
 {
     /*
@@ -187,6 +196,7 @@ esp_err_t connection_manager_disconnect_ble(void)
    VÉRIFICATION DES CONNEXIONS
    ===================================================== */
 
+/* Vérifie l'état réel du Wi-Fi auprès du pilote ESP-IDF. */
 bool connection_manager_is_wifi_connected(void)
 {
     wifi_ap_record_t ap_info;
@@ -208,6 +218,7 @@ bool connection_manager_is_wifi_connected(void)
 }
 
 
+/* Retourne l'état mémorisé de la connexion Bluetooth LE. */
 bool connection_manager_is_ble_connected(void)
 {
     return ble_connected;
@@ -218,6 +229,7 @@ bool connection_manager_is_ble_connected(void)
    AFFICHAGE DE L'ÉTAT DES CONNEXIONS
    ===================================================== */
 
+/* Affiche sur la sortie standard l'état actuel du Wi-Fi et du Bluetooth LE. */
 void connection_manager_print_status(void)
 {
     bool wifi_status = connection_manager_is_wifi_connected();

@@ -1,3 +1,8 @@
+/*
+ * Wi-Fi scanner implementation.
+ * Initializes the ESP Wi-Fi interface and discovers nearby access points.
+ */
+
 #include "wifi_scanner.h"
 #include <stdio.h>
 #include <string.h>

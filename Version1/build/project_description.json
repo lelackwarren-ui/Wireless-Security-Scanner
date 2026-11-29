@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "W_Tech_Wireless_Scanner",
-    "project_version":    "ba170f3-dirty",
+    "project_version":    "fdbdba9-dirty",
     "project_path":       "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1",
     "idf_path":           "/home/ubuntu-lwk/.espressif/v5.4.4/esp-idf",
     "build_dir":          "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build",
@@ -1206,12 +1206,12 @@
             "type": "LIBRARY",
             "lib": "__idf_main",
             "reqs": [],
-            "priv_reqs": [ "esp_driver_uart", "esp_wifi", "bt", "nvs_flash", "vfs" ],
+            "priv_reqs": [ "esp_driver_uart", "esp_wifi", "esp_event", "esp_netif", "bt", "nvs_flash", "lwip", "vfs" ],
             "managed_reqs": [],
             "managed_priv_reqs": [],
             "file": "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build/esp-idf/main/libmain.a",
-            "sources": [ "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/main.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/interface/serial_interface.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/wifi/wifi_scanner.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/bluetooth/bluetooth_scanner.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/connection/connection_manager.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/estimator/distance_estimator.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/monitor/device_monitor.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/monitor/connection_monitor.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/monitor/signal_monitor.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/logger/logger.c" ],
-            "include_dirs": [ ".", "interface", "wifi", "bluetooth", "connection", "estimator", "monitor", "logger" ]
+            "sources": [ "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/main.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/interface/serial_interface.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/wifi/wifi_scanner.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/wifi/wifi_manager.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/wifi/wifi_ap.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/sharing/wifi_sharing.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/network/network_info.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/network/ping_manager.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/system/task_manager.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/bluetooth/bluetooth_scanner.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/connection/connection_manager.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/estimator/distance_estimator.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/monitor/device_monitor.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/monitor/connection_monitor.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/monitor/signal_monitor.c", "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main/logger/logger.c" ],
+            "include_dirs": [ ".", "interface", "wifi", "sharing", "network", "system", "bluetooth", "connection", "estimator", "monitor", "logger" ]
         },
         "mbedtls": {
             "alias": "idf::mbedtls",
@@ -2869,10 +2869,10 @@
             "dir": "/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/main",
             "lib": "__idf_main",
             "reqs": [],
-            "priv_reqs": [ "esp_driver_uart", "esp_wifi", "bt", "nvs_flash", "vfs" ],
+            "priv_reqs": [ "esp_driver_uart", "esp_wifi", "esp_event", "esp_netif", "bt", "nvs_flash", "lwip", "vfs" ],
             "managed_reqs": [],
             "managed_priv_reqs": [],
-            "include_dirs": [ ".", "interface", "wifi", "bluetooth", "connection", "estimator", "monitor", "logger" ]
+            "include_dirs": [ ".", "interface", "wifi", "sharing", "network", "system", "bluetooth", "connection", "estimator", "monitor", "logger" ]
         }
     },
     "debug_prefix_map_gdbinit": "",

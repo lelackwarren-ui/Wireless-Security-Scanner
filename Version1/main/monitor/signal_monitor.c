@@ -1,6 +1,7 @@
 #include "signal_monitor.h"
 #include <stdio.h>
 
+/* Report the RSSI quality and signal details for a wireless network. */
 void signal_monitor_report(const char *technology, const char *name, int rssi)
 {
     const char *quality = "Faible";

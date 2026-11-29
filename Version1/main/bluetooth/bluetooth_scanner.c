@@ -1,3 +1,8 @@
+/*
+ * Implémentation du scanner Bluetooth Low Energy (BLE).
+ * Ce module initialise le contrôleur BLE, configure les scans passifs
+ * et transmet les appareils découverts aux autres modules de surveillance.
+ */
 #include "bluetooth_scanner.h"
 
 #include <stdio.h>
@@ -15,16 +20,20 @@
 #include "signal_monitor.h"
 #include "logger.h"
 
+/* Durée par défaut d'un scan BLE, exprimée en secondes. */
 #define BLE_SCAN_SECONDS 10
 
+/* Modes d'affichage disponibles pendant un scan BLE. */
 typedef enum {
     BLE_OUTPUT_NORMAL,
     BLE_OUTPUT_SIGNAL,
     BLE_OUTPUT_INTERFERENCE
 } ble_output_mode_t;
 
+/* Mode de sortie courant utilisé pour filtrer les affichages. */
 static ble_output_mode_t output_mode = BLE_OUTPUT_NORMAL;
 
+/* Compteurs cumulés pendant le scan et réinitialisés à chaque démarrage. */
 static int ble_total_devices = 0;
 static int ble_strong_signals = 0;
 static int ble_medium_signals = 0;
@@ -56,7 +65,7 @@ static void ble_gap_callback(
 {
     switch (event) {
 
-        /* Les paramètres du scan sont configurés */
+        /* Confirmation de la configuration des paramètres du scan. */
         case ESP_GAP_BLE_SCAN_PARAM_SET_COMPLETE_EVT:
 
             if (param->scan_param_cmpl.status == ESP_BT_STATUS_SUCCESS) {
@@ -84,11 +93,12 @@ static void ble_gap_callback(
             break;
 
 
-        /* Réception des résultats du scan */
+        /* Traitement des annonces BLE et événement de fin du scan. */
         case ESP_GAP_BLE_SCAN_RESULT_EVT:
 
             if (param->scan_rst.search_evt == ESP_GAP_SEARCH_INQ_RES_EVT) {
 
+                /* Une forte RSSI négative représente un signal faible. */
                 int rssi = param->scan_rst.rssi;
 
                 ble_total_devices++;
@@ -103,6 +113,7 @@ static void ble_gap_callback(
                     ble_weak_signals++;
                 }
 
+                /* Conserver l'adresse lisible et le nom annoncé par l'appareil. */
                 char address[18];
                 char name[ESP_BLE_ADV_DATA_LEN_MAX + 1] = {0};
 
@@ -157,6 +168,7 @@ static void ble_gap_callback(
                     );
                 }
 
+                /* Partager le résultat avec les autres outils de surveillance. */
                 signal_monitor_report("BLE", name, rssi);
 
                 device_monitor_add_ble();
@@ -215,7 +227,7 @@ static void ble_gap_callback(
 }
 
 
-/* Initialisation Bluetooth */
+/* Initialise le contrôleur BLE et l'API Espressif Bluedroid. */
 esp_err_t bluetooth_scanner_init(void)
 {
     esp_err_t err;
@@ -262,7 +274,7 @@ esp_err_t bluetooth_scanner_init(void)
 }
 
 
-/* Fonction commune de démarrage */
+/* Fonction commune de démarrage : réinitialise les compteurs et configure le scan passif. */
 static esp_err_t bluetooth_start_scan_with_mode(
     ble_output_mode_t mode
 )
@@ -297,7 +309,7 @@ static esp_err_t bluetooth_start_scan_with_mode(
 }
 
 
-/* Scan BLE classique */
+/* Démarre un scan BLE classique avec affichage individuel normal. */
 esp_err_t bluetooth_scanner_start_scan(void)
 {
     return bluetooth_start_scan_with_mode(
@@ -306,7 +318,7 @@ esp_err_t bluetooth_scanner_start_scan(void)
 }
 
 
-/* Analyse des niveaux de signal */
+/* Démarre un scan destiné à l'analyse des niveaux de signal. */
 esp_err_t bluetooth_scanner_start_signal_scan(void)
 {
     return bluetooth_start_scan_with_mode(
@@ -315,7 +327,7 @@ esp_err_t bluetooth_scanner_start_signal_scan(void)
 }
 
 
-/* Observation de l'activité radio */
+/* Démarre une observation agrégée de l'activité radio BLE. */
 esp_err_t bluetooth_scanner_start_interference_scan(void)
 {
     return bluetooth_start_scan_with_mode(

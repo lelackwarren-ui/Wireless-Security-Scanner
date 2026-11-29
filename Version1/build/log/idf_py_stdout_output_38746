@@ -1,0 +1,87 @@
+[1/5] cd /home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build/esp-idf/esptool_py && /home/ubuntu-lwk/.espressif/tools/python/v5.4.4/venv/bin/python /home/ubuntu-lwk/.espressif/v5.4.4/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build/partition_table/partition-table.bin /home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build/W_Tech_Wireless_Scanner.bin
+W_Tech_Wireless_Scanner.bin binary size 0x1278b0 bytes. Smallest app partition is 0x180000 bytes. 0x58750 bytes (23%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] cd /home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build/bootloader/esp-idf/esptool_py && /home/ubuntu-lwk/.espressif/tools/python/v5.4.4/venv/bin/python /home/ubuntu-lwk/.espressif/v5.4.4/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x1000 /home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build/bootloader/bootloader.bin
+Bootloader binary size 0x65b0 bytes. 0xa50 bytes (9%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[4/5] cd /home/ubuntu-lwk/.espressif/v5.4.4/esp-idf/components/esptool_py && /home/ubuntu-lwk/.espressif/tools/cmake/3.30.2/bin/cmake -D IDF_PATH=/home/ubuntu-lwk/.espressif/v5.4.4/esp-idf -D "SERIAL_TOOL=/home/ubuntu-lwk/.espressif/tools/python/v5.4.4/venv/bin/python;;/home/ubuntu-lwk/.espressif/v5.4.4/esp-idf/components/esptool_py/esptool/esptool.py;--chip;esp32" -D "SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args" -D WORKING_DIRECTORY=/home/ubuntu-lwk/Documents/C/Wireless-Security-Scanner/Version1/build -P /home/ubuntu-lwk/.espressif/v5.4.4/esp-idf/components/esptool_py/run_serial_tool.cmake
+esptool.py --chip esp32 -p /dev/ttyUSB0 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 2MB 0x1000 bootloader/bootloader.bin 0x10000 W_Tech_Wireless_Scanner.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.14.0
+Serial port /dev/ttyUSB0
+Connecting.........
+Chip is ESP32-D0WD-V3 (revision v3.1)
+Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+Crystal is 40MHz
+MAC: 20:50:0d:e4:c2:f0
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00001000 to 0x00007fff...
+Flash will be erased from 0x00010000 to 0x00137fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+SHA digest in image updated
+Compressed 26032 bytes to 16421...
+Writing at 0x00001000... (50 %)
+Writing at 0x00007594... (100 %)
+Wrote 26032 bytes (16421 compressed) at 0x00001000 in 0.6 seconds (effective 341.9 kbit/s)...
+Hash of data verified.
+Compressed 1210544 bytes to 752950...
+Writing at 0x00010000... (2 %)
+Writing at 0x0001cdab... (4 %)
+Writing at 0x0002a802... (6 %)
+Writing at 0x00034e01... (8 %)
+Writing at 0x0003e364... (10 %)
+Writing at 0x0004581f... (13 %)
+Writing at 0x0004b413... (15 %)
+Writing at 0x0005166c... (17 %)
+Writing at 0x0005723c... (19 %)
+Writing at 0x0005cd81... (21 %)
+Writing at 0x000627e2... (23 %)
+Writing at 0x00068d68... (26 %)
+Writing at 0x0006f231... (28 %)
+Writing at 0x000752f9... (30 %)
+Writing at 0x0007b3dd... (32 %)
+Writing at 0x000813f9... (34 %)
+Writing at 0x000874c7... (36 %)
+Writing at 0x0008cfc8... (39 %)
+Writing at 0x00092b6e... (41 %)
+Writing at 0x000985d0... (43 %)
+Writing at 0x0009e2f0... (45 %)
+Writing at 0x000a41b5... (47 %)
+Writing at 0x000aa215... (50 %)
+Writing at 0x000b0650... (52 %)
+Writing at 0x000b5f76... (54 %)
+Writing at 0x000bb45d... (56 %)
+Writing at 0x000c0fa1... (58 %)
+Writing at 0x000c6a55... (60 %)
+Writing at 0x000cc255... (63 %)
+Writing at 0x000d198c... (65 %)
+Writing at 0x000d7459... (67 %)
+Writing at 0x000dd0f0... (69 %)
+Writing at 0x000e2c53... (71 %)
+Writing at 0x000e897c... (73 %)
+Writing at 0x000ee382... (76 %)
+Writing at 0x000f3c84... (78 %)
+Writing at 0x000f9704... (80 %)
+Writing at 0x000ff149... (82 %)
+Writing at 0x00107f00... (84 %)
+Writing at 0x0010dd87... (86 %)
+Writing at 0x00113449... (89 %)
+Writing at 0x00118ab3... (91 %)
+Writing at 0x00120825... (93 %)
+Writing at 0x0012648a... (95 %)
+Writing at 0x0012b8ab... (97 %)
+Writing at 0x00131866... (100 %)
+Wrote 1210544 bytes (752950 compressed) at 0x00010000 in 18.6 seconds (effective 521.4 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 105...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (105 compressed) at 0x00008000 in 0.0 seconds (effective 885.3 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
