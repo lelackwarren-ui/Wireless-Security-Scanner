@@ -22,6 +22,10 @@ idf_component_register(
 
         # Scanner Bluetooth
         "bluetooth/bluetooth_scanner.c"
+	"bluetooth/bluetooth_monitor.c"
+	"bluetooth/bluetooth_lab.c"
+	"bluetooth/bluetooth_event_log.c"
+        "bluetooth/bluetooth_disconnect.c"
 
         # Gestion des connexions
         "connection/connection_manager.c"
@@ -36,6 +40,7 @@ idf_component_register(
 
         # Logger
         "logger/logger.c"
+
 
     INCLUDE_DIRS
         "."

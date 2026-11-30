@@ -19,6 +19,8 @@
 #include "device_monitor.h"
 #include "signal_monitor.h"
 #include "logger.h"
+#include "bluetooth_monitor.h"
+#include <stdbool.h>
 
 /* Durée par défaut d'un scan BLE, exprimée en secondes. */
 #define BLE_SCAN_SECONDS 10
@@ -38,6 +40,8 @@ static int ble_total_devices = 0;
 static int ble_strong_signals = 0;
 static int ble_medium_signals = 0;
 static int ble_weak_signals = 0;
+static bool s_scan_running = false;
+static bool s_continuous_scan = false;
 
 
 /* Convertir une adresse BLE en texte */
@@ -71,7 +75,7 @@ static void ble_gap_callback(
             if (param->scan_param_cmpl.status == ESP_BT_STATUS_SUCCESS) {
 
                 esp_err_t err = esp_ble_gap_start_scanning(
-                    BLE_SCAN_SECONDS
+                    s_continuous_scan ? 0 : BLE_SCAN_SECONDS
                 );
 
                 if (err != ESP_OK) {
@@ -79,8 +83,11 @@ static void ble_gap_callback(
                         "Impossible de démarrer le scan BLE : %s",
                         esp_err_to_name(err)
                     );
-
+                    s_scan_running = false;
+                    s_continuous_scan = false;
                     output_mode = BLE_OUTPUT_NORMAL;
+                } else {
+                    s_scan_running = true;
                 }
 
             } else {
@@ -170,6 +177,7 @@ static void ble_gap_callback(
 
                 /* Partager le résultat avec les autres outils de surveillance. */
                 signal_monitor_report("BLE", name, rssi);
+                bluetooth_monitor_device_seen(name, address, rssi);
 
                 device_monitor_add_ble();
             }
@@ -178,6 +186,7 @@ static void ble_gap_callback(
             else if (param->scan_rst.search_evt == ESP_GAP_SEARCH_INQ_CMPL_EVT) {
 
                 serial_print_success("Scan BLE terminé.");
+                bluetooth_monitor_scan_finished();
 
                 if (output_mode == BLE_OUTPUT_INTERFERENCE) {
 
@@ -215,6 +224,8 @@ static void ble_gap_callback(
                     printf("=====================================\n");
                 }
 
+                s_scan_running = false;
+                s_continuous_scan = false;
                 output_mode = BLE_OUTPUT_NORMAL;
             }
 
@@ -276,7 +287,8 @@ esp_err_t bluetooth_scanner_init(void)
 
 /* Fonction commune de démarrage : réinitialise les compteurs et configure le scan passif. */
 static esp_err_t bluetooth_start_scan_with_mode(
-    ble_output_mode_t mode
+    ble_output_mode_t mode,
+    uint32_t duration_seconds
 )
 {
     ble_total_devices = 0;
@@ -285,6 +297,8 @@ static esp_err_t bluetooth_start_scan_with_mode(
     ble_weak_signals = 0;
 
     output_mode = mode;
+    s_continuous_scan = (duration_seconds == 0);
+    s_scan_running = false;
 
     esp_ble_scan_params_t scan_params = {
         .scan_type = BLE_SCAN_TYPE_PASSIVE,
@@ -313,7 +327,7 @@ static esp_err_t bluetooth_start_scan_with_mode(
 esp_err_t bluetooth_scanner_start_scan(void)
 {
     return bluetooth_start_scan_with_mode(
-        BLE_OUTPUT_NORMAL
+        BLE_OUTPUT_NORMAL, BLE_SCAN_SECONDS
     );
 }
 
@@ -322,7 +336,7 @@ esp_err_t bluetooth_scanner_start_scan(void)
 esp_err_t bluetooth_scanner_start_signal_scan(void)
 {
     return bluetooth_start_scan_with_mode(
-        BLE_OUTPUT_SIGNAL
+        BLE_OUTPUT_SIGNAL, BLE_SCAN_SECONDS
     );
 }
 
@@ -331,6 +345,36 @@ esp_err_t bluetooth_scanner_start_signal_scan(void)
 esp_err_t bluetooth_scanner_start_interference_scan(void)
 {
     return bluetooth_start_scan_with_mode(
-        BLE_OUTPUT_INTERFERENCE
+        BLE_OUTPUT_INTERFERENCE, BLE_SCAN_SECONDS
     );
+}
+
+/* Démarre une surveillance BLE sans limite de durée (duration = 0). */
+esp_err_t bluetooth_scanner_start_continuous_scan(void)
+{
+    return bluetooth_start_scan_with_mode(BLE_OUTPUT_NORMAL, 0);
+}
+
+/* Arrête le scan GAP en cours. */
+esp_err_t bluetooth_scanner_stop_scan(void)
+{
+    esp_err_t err;
+
+    if (!s_scan_running) {
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    err = esp_ble_gap_stop_scanning();
+    if (err == ESP_OK) {
+        s_scan_running = false;
+        s_continuous_scan = false;
+        output_mode = BLE_OUTPUT_NORMAL;
+    }
+
+    return err;
+}
+
+bool bluetooth_scanner_is_scanning(void)
+{
+    return s_scan_running;
 }

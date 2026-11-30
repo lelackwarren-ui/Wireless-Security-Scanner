@@ -78,7 +78,7 @@ void serial_print_banner(void)
 void serial_print_help(void)
 {
     printf("\n");
-    printf(COLOR_CYAN COLOR_BOLD "============== COMMAND CENTER ==============\n" COLOR_RESET);
+    printf(COLOR_CYAN COLOR_BOLD "================ COMMAND CENTER ================\n" COLOR_RESET);
     printf(COLOR_YELLOW "SYSTEM\n" COLOR_RESET);
     printf("  help                  : Afficher les commandes\n");
     printf("  clear                 : Nettoyer le terminal\n");
@@ -104,7 +104,12 @@ void serial_print_help(void)
     printf(COLOR_YELLOW "BLUETOOTH\n" COLOR_RESET);
     printf("  ble scan              : Scanner les appareils BLE\n");
     printf("  ble signal            : Analyser les signaux BLE\n");
-    printf("  ble interference      : Observer l'activite BLE\n\n");
+    printf("  ble interference      : Observer l'activite BLE\n");
+    printf("  ble monitor           : Afficher le resume Bluetooth\n");
+    printf("  ble lab start         : Demarrer le Bluetooth Lab\n");
+    printf("  ble lab stop          : Arreter le Bluetooth Lab\n");
+    printf("  ble lab status        : Afficher l'etat du Bluetooth Lab\n");
+    printf("  ble lab logs          : Afficher les evenements Bluetooth\n\n");
     printf(COLOR_CYAN "=============================================\n" COLOR_RESET);
 }
 /* =====================================================
@@ -139,7 +144,7 @@ void serial_print_wifi_header(void)
     printf("\n");
 
     printf(COLOR_BLUE COLOR_BOLD);
-    printf("=============== WIFI SCANNER ===============\n");
+    printf("========================== WIFI SCANNER ==========================\n");
     printf(COLOR_RESET);
 
     printf("%-30s %-17s CH RSSI  SECURITY\n",

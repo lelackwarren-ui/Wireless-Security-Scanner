@@ -1,5 +1,0 @@
---- esp-idf-monitor 1.11.0 on /dev/ttyUSB0 115200
---- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
---- 0x40080400: _init at ??:?
---- WARNING: Checksum mismatch between flashed and built applications. Checksum of built application is f469a710487483431343c96d3b471eb8809b1a3ed3c3e915aac1db3c1c143793
-
