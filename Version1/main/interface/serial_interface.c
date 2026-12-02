@@ -102,14 +102,10 @@ void serial_print_help(void)
     printf("  ip addr               : Afficher les interfaces IP\n");
     printf("  ping <host> [count]   : Tester la connectivite (1-20)\n\n");
     printf(COLOR_YELLOW "BLUETOOTH\n" COLOR_RESET);
-    printf("  ble scan              : Scanner les appareils BLE\n");
-    printf("  ble signal            : Analyser les signaux BLE\n");
-    printf("  ble interference      : Observer l'activite BLE\n");
-    printf("  ble monitor           : Afficher le resume Bluetooth\n");
-    printf("  ble lab start         : Demarrer le Bluetooth Lab\n");
-    printf("  ble lab stop          : Arreter le Bluetooth Lab\n");
-    printf("  ble lab status        : Afficher l'etat du Bluetooth Lab\n");
-    printf("  ble lab logs          : Afficher les evenements Bluetooth\n\n");
+    printf("  ble start             : Activate Bluetooth BLE\n");
+    printf("  ble scan              : Scan nearby BLE devices\n");
+    printf("  ble save              : Save scan results to NVS\n");
+    printf("  ble stop              : Stop Bluetooth BLE\n");
     printf(COLOR_CYAN "=============================================\n" COLOR_RESET);
 }
 /* =====================================================

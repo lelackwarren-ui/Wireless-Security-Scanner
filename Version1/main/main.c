@@ -13,10 +13,6 @@
 #include "connection_monitor.h"
 #include "logger.h"
 #include "connection_manager.h"
-#include "bluetooth/bluetooth_lab.h"
-#include "bluetooth/bluetooth_monitor.h"
-#include "bluetooth/bluetooth_event_log.h"
-#include "bluetooth/bluetooth_disconnect.h"
 
 #include "wifi_manager.h"
 #include "wifi_ap.h"
@@ -27,7 +23,7 @@
 
 /* Main application entry point and command-line interface. */
 #define COMMAND_BUFFER_SIZE 128
-#define BLE_SCAN_DURATION_MS 11000
+#define BLE_SCAN_DURATION_MS 6000
 
 static esp_err_t s_wifi_status = ESP_FAIL;
 static esp_err_t s_ble_status = ESP_FAIL;
@@ -43,7 +39,8 @@ static void run_ble_scan(esp_err_t result)
         printf(COLOR_RED "Erreur BLE : %s\n" COLOR_RESET, esp_err_to_name(result));
         return;
     }
-    printf(COLOR_YELLOW "Observation des appareils pendant 10 secondes...\n" COLOR_RESET);
+
+    /* Le scan BLE dure 5 secondes. On attend la fin du callback GAP. */
     vTaskDelay(pdMS_TO_TICKS(BLE_SCAN_DURATION_MS));
 }
 
@@ -156,60 +153,34 @@ static void process_command(const char *input)
         if (err == ESP_OK) serial_print_success("Partage Wi-Fi mis à jour.");
         else printf(COLOR_RED "Partage indisponible : %s\n" COLOR_RESET, esp_err_to_name(err));
 
-    /* BLUETOOTH */
+    /* BLUETOOTH : quatre commandes non redondantes */
+    } else if (strcmp(input, "ble start") == 0) {
+        esp_err_t err = bluetooth_scanner_start();
+        if (err == ESP_OK) serial_print_success("Bluetooth démarré.");
+        else printf(COLOR_RED "Démarrage Bluetooth impossible : %s\n" COLOR_RESET,
+                    esp_err_to_name(err));
+
+    } else if (strcmp(input, "ble stop") == 0) {
+        esp_err_t err = bluetooth_scanner_stop();
+        if (err == ESP_OK) serial_print_success("Bluetooth arrêté.");
+        else printf(COLOR_RED "Arrêt Bluetooth impossible : %s\n" COLOR_RESET,
+                    esp_err_to_name(err));
+
     } else if (strcmp(input, "ble scan") == 0) {
-        if (s_ble_status != ESP_OK) { serial_print_error("Bluetooth indisponible."); return; }
-        run_ble_scan(bluetooth_scanner_start_scan());
-
-    } else if (strcmp(input, "ble signal") == 0) {
-        if (s_ble_status != ESP_OK) { serial_print_error("Bluetooth indisponible."); return; }
-        run_ble_scan(bluetooth_scanner_start_signal_scan());
-
-    } else if (strcmp(input, "ble interference") == 0) {
-        if (s_ble_status != ESP_OK) { serial_print_error("Bluetooth indisponible."); return; }
-        run_ble_scan(bluetooth_scanner_start_interference_scan());
-
-    } else if (strcmp(argv[0], "ble") == 0 && argc >= 2 &&
-               strcmp(argv[1], "monitor") == 0) {
-
-        if (s_ble_status != ESP_OK) { serial_print_error("Bluetooth indisponible."); return; }
-        if (argc != 3) { print_usage("ble monitor start|stop"); return; }
-
-        if (strcmp(argv[2], "start") == 0) {
-            esp_err_t err = bluetooth_monitor_start();
-            if (err == ESP_OK) serial_print_success("Surveillance BLE démarrée.");
-            else printf(COLOR_RED "Démarrage monitor impossible : %s\n" COLOR_RESET, esp_err_to_name(err));
-        } else if (strcmp(argv[2], "stop") == 0) {
-            esp_err_t err = bluetooth_monitor_stop();
-            if (err == ESP_OK) serial_print_success("Surveillance BLE arrêtée.");
-            else printf(COLOR_RED "Arrêt monitor impossible : %s\n" COLOR_RESET, esp_err_to_name(err));
-        } else {
-            print_usage("ble monitor start|stop");
-        }
-
-    } else if (strcmp(input, "ble status") == 0) {
-        bluetooth_lab_print_status();
-
-    } else if (strcmp(input, "ble logs") == 0) {
-        bluetooth_event_log_print();
-
-    } else if (strcmp(argv[0], "ble") == 0 && argc == 4 &&
-               strcmp(argv[1], "lab") == 0 &&
-               strcmp(argv[2], "disconnect") == 0) {
-
-        char *end = NULL;
-        unsigned long minutes = strtoul(argv[3], &end, 10);
-        if (!end || *end || minutes == 0 || minutes > 60) {
-            print_usage("ble lab disconnect <minutes:1-60>");
+        if (!bluetooth_scanner_is_started()) {
+            serial_print_error("Bluetooth arrêté. Utilisez ble start.");
             return;
         }
+        run_ble_scan(bluetooth_scanner_start_scan());
 
-        esp_err_t err = bluetooth_disconnect_request((unsigned int)minutes);
-        if (err == ESP_OK) {
-            serial_print_status("Demande transmise au service hôte Ubuntu (à intégrer).");
-        } else {
-            printf(COLOR_RED "Demande impossible : %s\n" COLOR_RESET, esp_err_to_name(err));
-        }
+    } else if (strcmp(input, "ble save") == 0) {
+        esp_err_t err = bluetooth_scanner_save_scan();
+        if (err == ESP_OK) serial_print_success("Dernier scan sauvegardé.");
+        else if (err == ESP_ERR_NOT_FOUND)
+            serial_print_error("Aucun résultat à sauvegarder. Effectuez ble scan.");
+        else
+            printf(COLOR_RED "Sauvegarde impossible : %s\n" COLOR_RESET,
+                   esp_err_to_name(err));
 
     } else {
         serial_print_error("Commande inconnue. Tapez help.");
@@ -232,10 +203,9 @@ void app_main(void)
 
     s_ble_status = bluetooth_scanner_init();
     if (s_ble_status == ESP_OK) {
-        serial_print_success("Scanner Bluetooth initialisé.");
-        bluetooth_lab_init();
+        serial_print_success("Module Bluetooth prêt. Utilisez ble start.");
     } else {
-        serial_print_error("Initialisation Bluetooth échouée.");
+        serial_print_error("Initialisation du module Bluetooth échouée.");
     }
 
     serial_print_banner();
