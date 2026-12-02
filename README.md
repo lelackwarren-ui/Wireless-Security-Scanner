@@ -10,7 +10,186 @@ W-Tech Wireless Security Scanner est un projet basé sur ESP32, développé en C
 
 **Wi-Fi · Bluetooth Low Energy · Signal Monitoring**
 
+<br><div align="center">
+
+# 📡 W-TECH
+# Wireless Security Scanner
+
+### Outil portable de détection et d'observation des réseaux sans fil basé sur ESP32.
+
+**Wi-Fi · Bluetooth Low Energy · Signal Monitoring**
+
 <br>
+
+<img src="https://img.shields.io/badge/Platform-ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white" alt="ESP32">
+<img src="https://img.shields.io/badge/Language-C-00599C?style=for-the-badge&logo=c&logoColor=white" alt="C">
+<img src="https://img.shields.io/badge/Framework-ESP--IDF-333333?style=for-the-badge" alt="ESP-IDF">
+<img src="https://img.shields.io/badge/Project-W--Tech-10B981?style=for-the-badge" alt="W-Tech">
+
+<br><br>
+
+**Développé par [Warren LELACK — W-Tech](https://github.com/lelackwarren-ui)**
+
+[GitHub](https://github.com/lelackwarren-ui) · [YouTube](https://www.youtube.com/@w-tech-h6u)
+
+</div>
+
+---
+
+## 📖 À propos du projet
+
+**W-Tech Wireless Security Scanner** est un projet de développement embarqué basé sur la plateforme ESP32, programmé en langage C avec le framework ESP-IDF.
+
+Son objectif est de développer un outil portable capable de détecter les réseaux Wi-Fi et les appareils Bluetooth Low Energy (BLE) à proximité, d'observer leur environnement radio et d'analyser la puissance des signaux reçus.
+
+Le projet évolue progressivement à travers deux versions, avec une interface et des possibilités matérielles différentes.
+
+<div align="center">
+
+| V1 — Serial Interface | V2 — OLED Interface |
+|:---:|:---:|
+| 🖥️ Moniteur série | 📟 Écran OLED 0,96" |
+| Commandes interactives | Interface embarquée |
+| ESP32-WROOM-32 | ESP32 |
+
+</div>
+
+---
+
+## ⚡ Fonctionnalités principales
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 📶 Wi-Fi Scanner
+
+- Détection des points d'accès Wi-Fi.
+- Affichage du SSID et du BSSID.
+- Identification des canaux utilisés.
+- Lecture de la puissance du signal RSSI.
+- Identification du type de sécurité annoncé.
+- Estimation indicative de la qualité du signal.
+- Analyse de la répartition des réseaux par canal.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔵 Bluetooth LE Scanner
+
+- Découverte des appareils BLE.
+- Affichage du nom annoncé et de l'adresse Bluetooth.
+- Lecture du RSSI.
+- Estimation indicative de la distance.
+- Classification des niveaux de signal.
+- Suivi des appareils observés.
+- Comptabilisation des observations.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### 📊 Signal Monitoring
+
+- Observation des niveaux de signal Wi-Fi et BLE.
+- Classification des signaux.
+- Comptage des appareils observés.
+- Analyse indicative de l'activité radio.
+
+</td>
+<td width="50%" valign="top">
+
+### ⚙️ System & Network
+
+- Interface de commande série.
+- Gestion des connexions Wi-Fi.
+- Point d'accès Wi-Fi.
+- Diagnostic réseau.
+- Test de connectivité avec Ping.
+- Stockage des résultats Bluetooth dans NVS.
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🖥️ Versions du projet
+
+### V1 — Serial Interface
+
+<div align="center">
+
+**ESP32-WROOM-32 · ESP-IDF v5.4.4 · UART**
+
+</div>
+
+La première version constitue la base du projet. Elle utilise le moniteur série comme interface principale pour contrôler les différentes fonctionnalités du scanner.
+
+**Caractéristiques :**
+
+- Programmation en C.
+- Framework ESP-IDF v5.4.4.
+- Interface série UART / USB.
+- Commandes exécutées à la demande.
+- Gestion Wi-Fi et Bluetooth LE.
+- Modules de surveillance et de diagnostic réseau.
+
+**Exemple d'utilisation :**
+
+```text
+       W-TECH WIRELESS SECURITY SCANNER
+
+W-TECH@ESP32:~$ help
+
+W-TECH@ESP32:~$ wifi scan
+
+W-TECH@ESP32:~$ ble start
+
+W-TECH@ESP32:~$ ble scan
+
+W-TECH@ESP32:~$ status
+```
+
+**Documentation :** [`Version1/README.md`](Version1/README.md)
+
+---
+
+### V2 — OLED Interface
+
+<div align="center">
+
+**ESP32 · Écran OLED 0,96" · I2C**
+
+</div>
+
+La deuxième version a pour objectif de rendre le scanner plus autonome grâce à une interface directement intégrée à la carte.
+
+**Évolutions prévues :**
+
+- Intégration d'un écran OLED 0,96".
+- Affichage des informations Wi-Fi.
+- Affichage des appareils BLE détectés.
+- Visualisation des niveaux de signal.
+- Interface adaptée aux dimensions de l'écran.
+- Navigation entre les différentes fonctionnalités.
+
+> V2 constitue une évolution de V1. Les fonctionnalités seront intégrées progressivement.
+
+---
+
+## 🧰 Technologies utilisées
+
+<div align="center">
+
+<img src="https://img.shields.io/badge/C-00599C?style=flat-square&logo=c&logoColor=white" alt="C">
+<img src="https://img.shields.io/badge/ESP--IDF-333333?style=flat-square&logo=espressif&logoColor=white" alt="ESP-IDF">
+<img src="https://img.shields.io/badge/FreeRTOS-007ACC?style=flat-square" alt="FreeRTOS">
+<img src="https://img.shields.io/badge/Wi--Fi-0078D4?style=flat-square" alt="Wi-Fi">
+<img src="https://img.shields.io/badge/Bluetooth-0082FC?style=flat-square&logo=bluetooth&logoColor=white" alt="Bluetooth">
+<img src="https://img.shields.io/badge/Ubuntu-E95420?style=flat-square&logo=ubuntu&logoColor=white" alt="Ubuntu">
+<img src="https://img.shields.io/badge/Git-F
 
 ![Platform](https://img.shields.io/badge/Platform-ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
 ![Language](https://img.shields.io/badge/Language-C-00599C?style=for-the-badge&logo=c)
