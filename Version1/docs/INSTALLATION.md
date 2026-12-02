@@ -1,67 +1,118 @@
-# Wireless Security Scanner — Installation et démarrage
+# Installation — W-Tech Wireless Security Scanner V1
 
-**Version :** 1.0  
-**Système de développement :** Ubuntu Linux  
-**Framework :** ESP-IDF v5.4.4  
-**Carte cible :** ESP32-WROOM-32 Type-C
+## 1. Présentation
 
-## 1. Prérequis
+Ce guide explique comment préparer l'environnement de développement, compiler le projet et installer le programme sur une carte ESP32-WROOM-32.
 
-- Un ordinateur sous Ubuntu.
-- Une carte de développement ESP32-WROOM-32.
-- Un câble USB Type-C compatible avec le transfert de données.
-- ESP-IDF installé et configuré.
-- Le projet source disponible localement.
+Le développement est réalisé sous Ubuntu Linux avec ESP-IDF.
 
-## 2. Ouvrir un terminal et activer ESP-IDF
+## 2. Matériel et logiciels nécessaires
 
-À chaque nouveau terminal, activer l'environnement ESP-IDF :
+### Matériel
 
-```bash
-source ~/.espressif/tools/activate_idf_v5.4.4.sh
-```
+- Carte ESP32-WROOM-32.
+- Câble USB compatible avec la carte.
+- Ordinateur sous Ubuntu Linux.
 
-Vérifier que la commande est disponible :
+### Logiciels
 
-```bash
-idf.py --version
-```
+- Ubuntu Linux.
+- Git.
+- ESP-IDF.
+- Python 3.
+- Outils de compilation ESP32.
+- Visual Studio Code (facultatif).
 
-La commande correcte est `idf.py`, sans espace entre `idf` et `.py`.
+## 3. Installation des dépendances
 
-Si le script d'activation n'existe pas à cet emplacement, vérifier le chemin d'installation d'ESP-IDF et adapter la commande.
-
-## 3. Accéder au projet
+Mettre à jour Ubuntu :
 
 ```bash
-cd ~/Documents/C/Wireless-Security-Scanner/Version1
+sudo apt update
+sudo apt upgrade
 ```
 
-Vérifier que le dossier contient notamment `CMakeLists.txt` et le dossier `main/` :
+Installer les outils nécessaires :
 
 ```bash
-ls
+sudo apt install git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
 ```
 
-## 4. Configurer la cible
+## 4. Installation d'ESP-IDF
 
-Pour sélectionner la cible ESP32 classique :
+ESP-IDF est le framework officiel de développement des applications ESP32.
+
+Cloner le dépôt officiel :
+
+```bash
+mkdir -p ~/esp
+cd ~/esp
+git clone --recursive https://github.com/espressif/esp-idf.git
+```
+
+Se placer dans le dossier ESP-IDF :
+
+```bash
+cd ~/esp/esp-idf
+```
+
+Installer les outils pour ESP32 :
+
+```bash
+./install.sh esp32
+```
+
+Activer l'environnement ESP-IDF :
+
+```bash
+. ./export.sh
+```
+
+Pour réactiver l'environnement dans un nouveau terminal :
+
+```bash
+. ~/esp/esp-idf/export.sh
+```
+
+## 5. Récupération du projet
+
+Cloner le dépôt Git :
+
+```bash
+git clone https://github.com/lelackwarren-ui/Wireless-Security-Scanner.git
+```
+
+Se placer dans le dossier du projet :
+
+```bash
+cd Wireless-Security-Scanner/Version1
+```
+
+Si le dépôt utilise un autre nom ou une autre organisation de dossiers, adapter le chemin en conséquence.
+
+## 6. Configuration du projet
+
+Activer ESP-IDF :
+
+```bash
+. ~/esp/esp-idf/export.sh
+```
+
+Sélectionner la cible ESP32 :
 
 ```bash
 idf.py set-target esp32
 ```
 
-Cette étape est généralement à effectuer lors de la première configuration du projet ou après un changement de cible.
-
-Pour ouvrir la configuration du projet :
+Ouvrir la configuration :
 
 ```bash
 idf.py menuconfig
 ```
 
-Les options disponibles dépendent de la version d'ESP-IDF et de la configuration sélectionnée.
+Vérifier les paramètres nécessaires, puis enregistrer et quitter.
 
-## 5. Compiler
+## 7. Compilation
 
 Lancer la compilation :
 
@@ -69,120 +120,124 @@ Lancer la compilation :
 idf.py build
 ```
 
-Si la compilation réussit, le firmware est généré dans le dossier `build/`.
+Si la compilation réussit, ESP-IDF génère le firmware dans le dossier `build/`.
 
-En cas d'erreur :
-1. Lire la première erreur réelle dans la sortie.
-2. Vérifier le nom des fichiers et les chemins dans `main/CMakeLists.txt`.
-3. Vérifier que chaque fonction appelée possède une déclaration dans son fichier `.h` et une implémentation liée.
-4. Corriger l'erreur puis relancer `idf.py build`.
+## 8. Connexion de l'ESP32
 
-## 6. Identifier le port série
+Connecter la carte à l'ordinateur avec le câble USB.
 
-Brancher l'ESP32 puis vérifier le port :
+Identifier le port série :
 
 ```bash
 ls /dev/ttyUSB*
 ```
 
-Le port utilisé dans l'environnement de développement peut être `/dev/ttyUSB0`. Il peut être différent sur un autre ordinateur ou avec un autre convertisseur USB-série.
-
-## 7. Téléverser le firmware et ouvrir le moniteur
-
-Avec le port `/dev/ttyUSB0` :
+Si la carte utilise un autre type de convertisseur USB-série :
 
 ```bash
-idf.py -p /dev/ttyUSB0 flash monitor
+ls /dev/ttyACM*
 ```
 
-Remplacer `/dev/ttyUSB0` par le port réellement détecté si nécessaire.
-
-Après le redémarrage, le terminal W-Tech doit afficher sa bannière et son invite de commande. Saisir `help` pour consulter les commandes disponibles.
-
-Pour quitter le moniteur série, utiliser :
-
-```text
-Ctrl + ]
-```
-
-## 8. Recompiler et téléverser séparément
-
-Compilation seule :
+Il est également possible d'observer les messages du noyau Linux après la connexion :
 
 ```bash
-idf.py build
+sudo dmesg | tail -30
 ```
 
-Téléversement seul :
+Le port peut être différent selon la carte et le convertisseur USB utilisé.
+
+## 9. Téléversement du programme
+
+Remplacer `/dev/ttyUSB0` par le port réellement détecté :
 
 ```bash
 idf.py -p /dev/ttyUSB0 flash
 ```
 
-Ou compilation, téléversement et ouverture du moniteur en une commande :
+Pour compiler, téléverser et ouvrir le moniteur série :
 
 ```bash
 idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
-## 9. Problèmes fréquents
+## 10. Moniteur série
 
-### `idf.py: command not found`
+Le moniteur série permet d'observer les messages de l'ESP32 et de saisir les commandes.
 
-L'environnement ESP-IDF n'est probablement pas activé dans le terminal courant.
+Pour quitter le moniteur série ESP-IDF :
 
-```bash
-source ~/.espressif/tools/activate_idf_v5.4.4.sh
-idf.py --version
+```text
+Ctrl + ]
 ```
 
-### `Permission denied` sur `/dev/ttyUSB0`
+## 11. Problèmes fréquents
 
-Vérifier les groupes :
+### Port série introuvable
+
+Exécuter :
+
+```bash
+ls /dev/ttyUSB* /dev/ttyACM*
+```
+
+Vérifier le câble USB et la connexion de la carte.
+
+### Permission refusée
+
+Vérifier les groupes de l'utilisateur :
 
 ```bash
 groups
 ```
 
-Si `dialout` n'apparaît pas :
+Pour ajouter l'utilisateur au groupe `dialout` :
 
 ```bash
-sudo usermod -aG dialout "$USER"
+sudo usermod -aG dialout $USER
 ```
 
-Fermer puis rouvrir la session Ubuntu, puis réessayer.
+Il faut ensuite fermer la session et la rouvrir pour appliquer le changement.
 
-### Aucun port série détecté
+### Erreur de compilation
 
-- Vérifier que le câble USB transporte les données.
-- Essayer un autre port USB.
-- Vérifier le branchement de la carte.
-- Consulter les derniers messages du noyau :
+Nettoyer les fichiers de compilation :
 
 ```bash
-dmesg | tail -n 20
+idf.py fullclean
 ```
 
-### Échec de compilation
+Puis recommencer :
 
-Conserver le premier message `error:` et le contexte qui le précède. Les messages affichés ensuite peuvent être des conséquences de la première erreur.
+```bash
+idf.py build
+```
 
-### Erreur de taille IRAM ou de mémoire
+### Erreur pendant le téléversement
 
-Il s'agit d'un problème de répartition mémoire au moment de l'édition des liens. Consulter le détail de la configuration ESP-IDF et les rapports de taille avant de modifier le code au hasard.
+Vérifier :
 
-## 10. Commandes utiles récapitulatives
+- Le port série sélectionné.
+- Le câble USB.
+- L'alimentation de la carte.
+- La connexion de la carte.
+- Le mode de programmation de l'ESP32.
 
-| Action | Commande |
-|---|---|
-| Activer ESP-IDF | `source ~/.espressif/tools/activate_idf_v5.4.4.sh` |
-| Vérifier la version | `idf.py --version` |
-| Sélectionner ESP32 | `idf.py set-target esp32` |
-| Ouvrir la configuration | `idf.py menuconfig` |
-| Compiler | `idf.py build` |
-| Téléverser | `idf.py -p /dev/ttyUSB0 flash` |
-| Téléverser et ouvrir le moniteur | `idf.py -p /dev/ttyUSB0 flash monitor` |
-| Quitter le moniteur | `Ctrl + ]` |
+## 12. Démarrage
 
----
-**Wireless Security Scanner — Version 1**
+Après le téléversement :
+
+1. Redémarrer la carte si nécessaire.
+2. Ouvrir le moniteur série.
+3. Attendre le démarrage du programme.
+4. Afficher l'aide avec la commande `help`.
+5. Utiliser les commandes disponibles.
+
+## 13. Références
+
+Documentation officielle ESP-IDF :
+
+https://docs.espressif.com/projects/esp-idf/en/stable/esp32/
+
+Dépôt officiel ESP-IDF :
+
+https://github.com/espressif/esp-idf

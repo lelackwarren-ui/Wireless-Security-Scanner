@@ -3,7 +3,177 @@
 **Version :** 1.0  
 **Langage :** C  
 **Framework :** ESP-IDF  
-**Cible :** ESP32-WROOM-32
+**Cible :** ESP32-WROOM-32# Architecture du projet
+
+## 1. Présentation
+
+Wireless Security Scanner V1 utilise une architecture modulaire développée en langage C avec ESP-IDF.
+
+Chaque module possède un rôle précis. Cette organisation permet de faciliter la maintenance, les corrections et l'ajout de nouvelles fonctionnalités.
+
+## 2. Organisation générale
+
+Le projet est organisé autour du dossier principal `main/`, qui contient le programme principal et les différents modules.
+
+Exemple d'organisation :
+
+```text
+Version1/
+│
+├── main/
+│   ├── main.c
+│   ├── CMakeLists.txt
+│   │
+│   ├── interface/
+│   │   └── serial_interface.c
+│   │
+│   ├── wifi/
+│   │   └── wifi_manager.c
+│   │
+│   ├── bluetooth/
+│   │   └── bluetooth_scanner.c
+│   │
+│   ├── network/
+│   │   ├── ping_manager.c
+│   │   └── ...
+│   │
+│   ├── monitor/
+│   │   ├── signal_monitor.c
+│   │   └── device_monitor.c
+│   │
+│   └── ...
+│
+├── docs/
+├── build/
+├── CMakeLists.txt
+├── sdkconfig
+└── README.md
+```
+
+Cette arborescence est indicative : les noms et emplacements doivent correspondre aux fichiers réellement présents dans la version du projet.
+
+## 3. Programme principal
+
+### `main.c`
+
+Le fichier `main.c` constitue le point d'entrée de l'application.
+
+Ses responsabilités principales sont :
+
+- Initialiser les différents modules.
+- Initialiser les interfaces nécessaires.
+- Préparer les gestionnaires Wi-Fi et Bluetooth.
+- Recevoir les commandes de l'utilisateur.
+- Diriger les commandes vers les modules correspondants.
+
+## 4. Interface série
+
+### `serial_interface.c`
+
+Ce module assure la communication entre l'utilisateur et l'ESP32.
+
+Il permet notamment :
+
+- D'afficher le menu d'aide.
+- De recevoir les commandes.
+- D'afficher les résultats.
+- De communiquer les informations des différents modules.
+
+## 5. Module Wi-Fi
+
+Le module Wi-Fi est chargé des opérations de découverte et d'observation des réseaux sans fil.
+
+Il peut notamment :
+
+- Rechercher les réseaux Wi-Fi disponibles.
+- Récupérer les informations des points d'accès.
+- Mesurer la puissance du signal.
+- Transmettre les informations aux modules de surveillance.
+
+## 6. Module Bluetooth
+
+### `bluetooth_scanner.c`
+
+Le module Bluetooth utilise les fonctions BLE fournies par ESP-IDF.
+
+Ses responsabilités sont :
+
+- Initialiser le contrôleur Bluetooth.
+- Activer le Bluetooth lorsque demandé.
+- Effectuer des recherches d'appareils BLE.
+- Récupérer les adresses et les noms disponibles.
+- Mesurer les valeurs RSSI.
+- Détecter les changements de signal.
+- Identifier les appareils qui ne sont plus détectés.
+- Sauvegarder les résultats dans la mémoire NVS.
+
+## 7. Module de surveillance des signaux
+
+### `signal_monitor.c`
+
+Ce module centralise les informations relatives à la puissance des signaux détectés.
+
+Il peut recevoir les données provenant de plusieurs technologies sans fil, notamment Wi-Fi et Bluetooth.
+
+Le RSSI permet d'estimer la puissance du signal reçu.
+
+## 8. Module de surveillance des appareils
+
+### `device_monitor.c`
+
+Ce module participe au suivi des appareils détectés par les différents scanners.
+
+Il permet de centraliser certaines informations concernant les appareils observés.
+
+## 9. Module réseau
+
+Le dossier `network/` regroupe les fonctionnalités liées aux opérations réseau.
+
+Selon les modules présents dans le projet, il peut notamment contenir des outils de diagnostic et de vérification de connectivité.
+
+## 10. Stockage NVS
+
+NVS signifie Non-Volatile Storage.
+
+Il s'agit d'un système de stockage intégré à ESP-IDF qui permet de conserver des informations même après l'arrêt de la carte.
+
+Dans ce projet, il est notamment utilisé pour sauvegarder les résultats des recherches Bluetooth.
+
+## 11. Communication entre les modules
+
+Le fonctionnement général peut être représenté ainsi :
+
+```text
+              UTILISATEUR
+                   |
+                   v
+             INTERFACE SERIE
+                   |
+                   v
+              MAIN.C
+                   |
+        +----------+----------+
+        |          |          |
+        v          v          v
+      Wi-Fi    Bluetooth    Réseau
+        |          |          |
+        +----------+----------+
+                   |
+                   v
+          MODULES DE SURVEILLANCE
+                   |
+                   v
+             STOCKAGE NVS
+```
+
+## 12. Avantages de cette architecture
+
+- Séparation des responsabilités.
+- Code plus facile à maintenir.
+- Possibilité d'ajouter de nouveaux modules.
+- Meilleure organisation du projet.
+- Réutilisation des fonctionnalités.
+- Diagnostic des erreurs facilité.
 
 ## 1. Vue d'ensemble
 

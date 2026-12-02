@@ -1,209 +1,389 @@
-# Wireless Security Scanner — Documentation des commandes
-
-**Version :** 1.0  
-**Plateforme :** ESP32-WROOM-32  
-**Environnement :** ESP-IDF  
-**Interface :** moniteur série
+# Commandes — W-Tech Wireless Security Scanner V1
 
 ## 1. Présentation
 
-Le terminal W-Tech permet de lancer manuellement des opérations de découverte et d'observation radio depuis le moniteur série. Après le démarrage, le programme affiche une invite :
+W-Tech Wireless Security Scanner utilise une interface série permettant de communiquer directement avec l'ESP32.
+
+L'utilisateur saisit une commande dans le moniteur série. Le programme analyse cette commande et exécute l'action correspondante.
+
+### Invite de commande
 
 ```text
 W-TECH@ESP32:~$
 ```
 
-L'utilisateur saisit une commande puis appuie sur **Entrée**. Après l'exécution, le programme revient à l'invite.
+## 2. Commandes système (SYSTEM)
 
-Les scans ne doivent pas démarrer automatiquement au lancement de la carte.
+Les commandes système permettent de consulter l'état général du programme, de gérer les appareils détectés et de contrôler certaines tâches applicatives.
 
-> **Limites :** les commandes Wi-Fi et BLE décrites ici réalisent de l'observation passive. Elles ne permettent pas de déconnecter un appareil tiers, de brouiller un signal ou d'interrompre une communication.
+| Commande | Description |
+|---|---|
+| `help` | Afficher la liste des commandes disponibles |
+| `clear` | Nettoyer le terminal |
+| `status` | Afficher l'état général du système |
+| `devices` | Afficher les appareils détectés |
+| `connections` | Afficher les connexions gérées |
+| `ps` | Afficher les tâches applicatives gérées |
+| `kill <nom>` | Arrêter une tâche enregistrée à partir de son nom |
 
-## 2. Règles de saisie
+### Exemples
 
-- Saisir la commande exactement comme elle apparaît dans ce document.
-- Appuyer sur **Entrée** pour l'exécuter.
-- Utiliser `help` pour afficher l'aide disponible dans le terminal.
-- Une commande inconnue affiche un message d'erreur et le terminal reste disponible.
-
-## 3. Commandes générales
-
-### `help`
-
-Affiche la liste des commandes disponibles.
+Afficher l'aide :
 
 ```text
 W-TECH@ESP32:~$ help
 ```
 
-### `clear`
-
-Efface l'affichage du terminal série et réaffiche la bannière du programme.
-
-```text
-W-TECH@ESP32:~$ clear
-```
-
-## 4. Commandes Wi-Fi
-
-### `wifi scan`
-
-Recherche les points d'accès Wi-Fi visibles à proximité et affiche les informations recueillies par le scanner.
-
-```text
-W-TECH@ESP32:~$ wifi scan
-```
-
-Les informations affichées dépendent des données récupérées par le firmware, notamment :
-
-- SSID : nom du réseau, lorsqu'il est diffusé ;
-- BSSID : adresse MAC du point d'accès ;
-- canal Wi-Fi ;
-- RSSI : puissance reçue, en dBm ;
-- sécurité annoncée ;
-- distance estimée, si le calcul est activé.
-
-**À savoir :** un réseau masqué peut ne pas fournir de SSID. La distance calculée à partir du RSSI est une estimation approximative, pas une mesure précise.
-
-### `wifi signal`
-
-Lance une recherche Wi-Fi puis présente une lecture des niveaux de signal des réseaux détectés.
-
-```text
-W-TECH@ESP32:~$ wifi signal
-```
-
-Repères indicatifs utilisés par le programme :
-
-| RSSI | Interprétation indicative |
-|---|---|
-| supérieur ou égal à -50 dBm | Signal fort |
-| de -51 à -70 dBm | Signal moyen |
-| inférieur à -70 dBm | Signal faible |
-
-Plus la valeur en dBm est proche de zéro, plus le signal reçu est généralement fort.
-
-### `wifi interference`
-
-Lance un scan et présente une estimation de la densité des points d'accès par canal Wi-Fi.
-
-```text
-W-TECH@ESP32:~$ wifi interference
-```
-
-Cette analyse compte les réseaux détectés sur les canaux observés. Elle peut signaler des canaux plus ou moins occupés.
-
-**Important :** il s'agit d'une estimation de densité des réseaux visibles, et non d'une mesure directe des interférences radio. D'autres sources radio, la largeur de canal, la puissance d'émission et l'environnement peuvent influencer la qualité réelle.
-
-### `wifi disconnect`
-
-Demande la déconnexion de l'interface Wi-Fi de l'ESP32.
-
-```text
-W-TECH@ESP32:~$ wifi disconnect
-```
-
-Cette commande concerne uniquement la connexion Wi-Fi gérée par l'ESP32. Elle ne déconnecte pas les autres appareils d'un réseau.
-
-## 5. Commandes Bluetooth Low Energy (BLE)
-
-Les commandes BLE observent les annonces Bluetooth Low Energy reçues à proximité. Le scan configuré dans le projet est passif.
-
-### `ble scan`
-
-Démarre un scan BLE et affiche les appareils détectés.
-
-```text
-W-TECH@ESP32:~$ ble scan
-```
-
-Selon les annonces reçues, les informations peuvent inclure :
-
-- nom annoncé par l'appareil, s'il est disponible ;
-- adresse Bluetooth ;
-- RSSI en dBm ;
-- distance estimée.
-
-Un appareil peut apparaître sans nom. Certains appareils n'émettent pas continuellement et peuvent ne pas être détectés pendant un scan donné.
-
-### `ble signal`
-
-Démarre un scan BLE et affiche les appareils ainsi que leurs niveaux de signal reçus.
-
-```text
-W-TECH@ESP32:~$ ble signal
-```
-
-Les valeurs RSSI servent à comparer approximativement la puissance des signaux reçus. Elles ne donnent pas une distance exacte.
-
-### `ble interference`
-
-Observe les annonces BLE reçues pendant la durée du scan et affiche un résumé des appareils et des catégories de signal.
-
-```text
-W-TECH@ESP32:~$ ble interference
-```
-
-Le résumé peut compter les signaux forts, moyens et faibles.
-
-**Important :** cette commande observe l'activité BLE détectable. Elle ne mesure pas directement toutes les interférences de la bande 2,4 GHz et ne détecte pas nécessairement les appareils silencieux.
-
-## 6. Commandes de surveillance
-
-### `status`
-
-Demande au module de surveillance des connexions de produire son rapport d'état.
+Consulter l'état du système :
 
 ```text
 W-TECH@ESP32:~$ status
 ```
 
-Le contenu exact dépend des informations que `connection_monitor` collecte et expose dans la version du firmware.
-
-### `devices`
-
-Affiche le résumé du module de surveillance des appareils.
+Afficher les appareils détectés :
 
 ```text
 W-TECH@ESP32:~$ devices
 ```
 
-Le résultat dépend des compteurs et des types d'appareils enregistrés par `device_monitor`.
-
-### `connections`
-
-Affiche le rapport du module de surveillance des connexions.
+Afficher les connexions :
 
 ```text
 W-TECH@ESP32:~$ connections
 ```
 
-Dans la version actuelle du programme, cette commande appelle le rapport de `connection_monitor`. Elle ne crée pas et ne coupe pas de connexion à un appareil tiers.
-
-## 7. Messages et problèmes courants
-
-| Message ou situation | Signification possible | Action |
-|---|---|---|
-| `Commande inconnue` | La commande n'est pas reconnue | Vérifier l'orthographe et utiliser `help` |
-| Scanner Wi-Fi indisponible | L'initialisation Wi-Fi a échoué | Redémarrer la carte et vérifier le journal série |
-| Bluetooth indisponible | L'initialisation BLE a échoué | Redémarrer la carte et vérifier la configuration ESP-IDF |
-| Aucun réseau affiché | Aucun point d'accès n'a été détecté pendant le scan | Réessayer dans un autre emplacement |
-| Aucun appareil BLE affiché | Aucune annonce BLE n'a été reçue pendant le scan | Réessayer pendant qu'un appareil BLE émet à proximité |
-
-## 8. Exemple de session
+Afficher les tâches applicatives :
 
 ```text
-W-TECH@ESP32:~$ help
-W-TECH@ESP32:~$ wifi scan
-W-TECH@ESP32:~$ wifi signal
-W-TECH@ESP32:~$ ble scan
-W-TECH@ESP32:~$ status
-W-TECH@ESP32:~$ clear
+W-TECH@ESP32:~$ ps
 ```
+
+Arrêter une tâche :
+
+```text
+W-TECH@ESP32:~$ kill <nom>
+```
+
+Remplacer `<nom>` par le nom d'une tâche enregistrée dans le système.
+
+## 3. Commandes Wi-Fi (WIFI)
+
+Les commandes Wi-Fi permettent de rechercher les réseaux sans fil, d'analyser les signaux, de gérer la connexion Wi-Fi de l'ESP32 et de configurer un point d'accès.
+
+### `wifi scan`
+
+Recherche les réseaux Wi-Fi disponibles à proximité.
+
+```text
+W-TECH@ESP32:~$ wifi scan
+```
+
+Cette commande permet notamment de découvrir les réseaux accessibles et de récupérer leurs informations de diffusion.
+
+### `wifi signal`
+
+Analyse la puissance des signaux Wi-Fi détectés.
+
+```text
+W-TECH@ESP32:~$ wifi signal
+```
+
+Les informations peuvent notamment inclure les valeurs RSSI des réseaux détectés.
+
+### `wifi interference`
+
+Analyse les canaux Wi-Fi utilisés par les réseaux environnants.
+
+```text
+W-TECH@ESP32:~$ wifi interference
+```
+
+Cette commande permet d'observer la répartition des réseaux sur les différents canaux et d'identifier les zones où plusieurs réseaux utilisent les mêmes fréquences.
+
+Il s'agit d'une analyse passive des canaux.
+
+### `wifi connect <ssid> <password>`
+
+Connecte l'ESP32 à un réseau Wi-Fi.
+
+```text
+W-TECH@ESP32:~$ wifi connect MonReseau MonMotDePasse
+```
+
+Paramètres :
+
+- `<ssid>` : nom du réseau Wi-Fi.
+- `<password>` : mot de passe du réseau.
+
+### `wifi disconnect`
+
+Déconnecte l'ESP32 du réseau Wi-Fi auquel il est actuellement connecté.
+
+```text
+W-TECH@ESP32:~$ wifi disconnect
+```
+
+### `wifi status`
+
+Affiche l'état de la connexion Wi-Fi.
+
+```text
+W-TECH@ESP32:~$ wifi status
+```
+
+Cette commande permet de vérifier si l'ESP32 est connecté à un réseau.
+
+### `wifi ap start <ssid> <password>`
+
+Démarre un point d'accès Wi-Fi à partir de l'ESP32.
+
+```text
+W-TECH@ESP32:~$ wifi ap start W-Tech-Hotspot MotDePasse123
+```
+
+Paramètres :
+
+- `<ssid>` : nom du point d'accès.
+- `<password>` : mot de passe du point d'accès.
+
+Les autres appareils peuvent rechercher ce réseau et s'y connecter avec les identifiants configurés.
+
+### `wifi ap stop`
+
+Arrête le point d'accès Wi-Fi de l'ESP32.
+
+```text
+W-TECH@ESP32:~$ wifi ap stop
+```
+
+### `wifi clients`
+
+Affiche la liste des appareils connectés au point d'accès de l'ESP32.
+
+```text
+W-TECH@ESP32:~$ wifi clients
+```
+
+Cette commande permet de consulter les clients associés au point d'accès.
+
+### `wifi share start|stop`
+
+Active ou désactive le partage de connexion avec NAT.
+
+Activer le partage :
+
+```text
+W-TECH@ESP32:~$ wifi share start
+```
+
+Désactiver le partage :
+
+```text
+W-TECH@ESP32:~$ wifi share stop
+```
+
+NAT signifie Network Address Translation.
+
+Cette fonctionnalité permet de traduire les adresses IP entre différents réseaux afin de permettre le partage d'une connexion, lorsque le routage et les interfaces nécessaires sont correctement configurés.
+
+## 4. Commandes réseau (NETWORK)
+
+Les commandes réseau permettent de consulter les informations IP et de tester la connectivité.
+
+### `ip addr`
+
+Affiche les informations des interfaces IP de l'ESP32.
+
+```text
+W-TECH@ESP32:~$ ip addr
+```
+
+Les informations peuvent notamment comprendre :
+
+- Les adresses IPv4.
+- Les interfaces réseau.
+- Les informations de configuration IP disponibles.
+
+### `ping <host> [count]`
+
+Teste la connectivité réseau vers une adresse IP ou un nom d'hôte.
+
+```text
+W-TECH@ESP32:~$ ping 8.8.8.8
+```
+
+Il est également possible de préciser le nombre de requêtes :
+
+```text
+W-TECH@ESP32:~$ ping 8.8.8.8 5
+```
+
+Paramètres :
+
+- `<host>` : adresse IP ou nom d'hôte à tester.
+- `[count]` : nombre de requêtes, de 1 à 20.
+
+Exemples :
+
+```text
+W-TECH@ESP32:~$ ping 192.168.1.1 5
+
+W-TECH@ESP32:~$ ping google.com 3
+```
+
+Le résultat permet d'observer si la destination répond aux requêtes ICMP.
+
+## 5. Commandes Bluetooth Low Energy (BLUETOOTH)
+
+Le projet utilise quatre commandes principales pour gérer le Bluetooth Low Energy.
+
+### `ble start`
+
+Active le Bluetooth Low Energy.
+
+```text
+W-TECH@ESP32:~$ ble start
+```
+
+Fonctionnalités :
+
+- Initialise ou active le Bluetooth.
+- Prépare le système pour les recherches BLE.
+
+### `ble scan`
+
+Lance une recherche des appareils Bluetooth Low Energy à proximité.
+
+```text
+W-TECH@ESP32:~$ ble scan
+```
+
+Les informations pouvant être affichées comprennent :
+
+- Nom de l'appareil, lorsqu'il est disponible.
+- Adresse Bluetooth.
+- Puissance du signal RSSI.
+- Détection d'un nouvel appareil.
+- Variation importante du RSSI.
+
+Exemples de messages :
+
+```text
+[NEW] Device detected: 3D:F6:0C:D5:4B:6A
+
+[RSSI CHANGE] Device: 3D:F6:0C:D5:4B:6A
+
+[LOST] Device no longer detected
+```
+
+Les messages exacts dépendent des informations reçues pendant le scan.
+
+### `ble save`
+
+Sauvegarde les résultats du scan Bluetooth dans la mémoire non volatile NVS.
+
+```text
+W-TECH@ESP32:~$ ble save
+```
+
+NVS signifie Non-Volatile Storage.
+
+Les données sauvegardées peuvent être conservées après le redémarrage de la carte.
+
+### `ble stop`
+
+Arrête le fonctionnement du Bluetooth.
+
+```text
+W-TECH@ESP32:~$ ble stop
+```
+
+Cette commande permet de désactiver le Bluetooth lorsque son utilisation n'est plus nécessaire.
+
+## 6. Ordre d'utilisation du Bluetooth
+
+Exemple d'utilisation :
+
+```text
+W-TECH@ESP32:~$ ble start
+
+W-TECH@ESP32:~$ ble scan
+
+W-TECH@ESP32:~$ ble save
+
+W-TECH@ESP32:~$ ble stop
+```
+
+## 7. Comprendre le RSSI
+
+RSSI signifie Received Signal Strength Indicator.
+
+Cette valeur représente la puissance du signal reçu. Elle est généralement exprimée en dBm.
+
+Exemples indicatifs :
+
+| RSSI | Interprétation |
+|---|---|
+| -30 dBm | Signal très puissant |
+| -50 dBm | Signal puissant |
+| -65 dBm | Signal moyen à bon |
+| -75 dBm | Signal faible |
+| -90 dBm | Signal très faible |
+
+Plus la valeur est proche de zéro, plus le signal reçu est puissant.
+
+Le RSSI ne permet pas de déterminer avec précision la distance entre deux appareils. Les obstacles, les antennes et l'environnement peuvent modifier cette mesure.
+
+## 8. Tableau récapitulatif
+
+### SYSTEM
+
+| Commande | Fonction |
+|---|---|
+| `help` | Afficher les commandes |
+| `clear` | Nettoyer le terminal |
+| `status` | État du système |
+| `devices` | Appareils détectés |
+| `connections` | Connexions gérées |
+| `ps` | Tâches applicatives |
+| `kill <nom>` | Arrêter une tâche |
+
+### WIFI
+
+| Commande | Fonction |
+|---|---|
+| `wifi scan` | Scanner les réseaux |
+| `wifi signal` | Analyser les signaux |
+| `wifi interference` | Analyser les canaux |
+| `wifi connect <ssid> <password>` | Se connecter à un réseau |
+| `wifi disconnect` | Déconnecter l'ESP32 |
+| `wifi status` | État de la connexion |
+| `wifi ap start <ssid> <password>` | Démarrer un point d'accès |
+| `wifi ap stop` | Arrêter le point d'accès |
+| `wifi clients` | Lister les clients du point d'accès |
+| `wifi share start` | Activer le NAT |
+| `wifi share stop` | Désactiver le NAT |
+
+### NETWORK
+
+| Commande | Fonction |
+|---|---|
+| `ip addr` | Afficher les interfaces IP |
+| `ping <host> [count]` | Tester la connectivité |
+
+### BLUETOOTH
+
+| Commande | Fonction |
+|---|---|
+| `ble start` | Activer le Bluetooth |
+| `ble scan` | Scanner les appareils BLE |
+| `ble save` | Sauvegarder les résultats dans NVS |
+| `ble stop` | Désactiver le Bluetooth |
 
 ## 9. Utilisation responsable
 
-Utiliser le scanner uniquement dans un environnement où l'observation est autorisée. Les résultats radio peuvent contenir des identifiants d'appareils et des informations sur les réseaux voisins : éviter de les publier sans autorisation.
+W-Tech Wireless Security Scanner est destiné à l'apprentissage, à l'observation et aux expérimentations dans des environnements autorisés.
 
----
-**Wireless Security Scanner — Version 1**
+Les fonctions de recherche permettent d'observer les réseaux et appareils accessibles.
+
+Le projet ne doit pas être utilisé pour perturber les communications, déconnecter des appareils tiers ou accéder à des réseaux sans autorisation.
